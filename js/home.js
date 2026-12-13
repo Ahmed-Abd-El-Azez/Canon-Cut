@@ -40,7 +40,7 @@ function initFeaturedCountdown() {
   });
 
   // Target release date: December 18, 2026
-  const targetDate = new Date("2026-12-18T00:00:00").getTime();
+  const targetDate = new Date("2026-12-16T00:00:00").getTime();
 
   function updateClock() {
     const now = Date.now();
