@@ -29,7 +29,7 @@ for (var i = 0; i < FRANCHISES.length; i++) {
 
   col.appendChild(card);
   grid.appendChild(col);
-  initFeaturedCountdown();
+  
 }
 // Live Countdown Timer for Featured Banner
 function initFeaturedCountdown() {
