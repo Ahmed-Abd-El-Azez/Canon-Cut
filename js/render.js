@@ -1,107 +1,104 @@
-/**
-    @param {Array} entries
-    @param {Object} option
- */
-export function renderEntries(entries, { sortBy, completedSet, spoilerShield, onToggleComplete }) {
-  const container = document.getElementById("entries-container");
-  container.innerHTML = "";
-  if (entries.length === 0) {
-    container.innerHTML = `
-      <div class="empty-state">
-        <h3>No matching entries found</h3>
-        <p>Try clearing your search or switching to "Full Completionist" path.</p>
-      </div>
-    `;
-    return;
-  }
+// js/render.js — draws the entry cards and the progress bar
 
-  entries.forEach((entry) => {
-    const isComplete = completedSet.has(entry.id);
-    const orderNumber = sortBy === "chrono" ? entry.chronoOrder : entry.releaseOrder;
-    const shouldBlur = spoilerShield && !isComplete;
-
-    const col = document.createElement("div");
-    col.className = "col-12 col-md-6 col-xl-4";
-    const card = document.createElement("article");
-    card.className = `entry-card ${isComplete ? "is-completed" : ""}`;
-
-    card.innerHTML = `
-      <div class="card-top">
-        <span class="order-badge">#${orderNumber}</span>
-        <span class="badge medium-${entry.medium}">${entry.medium.toUpperCase()}</span>
-        <span class="badge tier-${entry.tier}">${formatTierLabel(entry.tier)}</span>
-        <span class="duration">${entry.hours} hrs</span>
-      </div>
-
-      <h3 class="entry-title">${entry.title} <span class="year">(${entry.year})</span></h3>
-      <p class="entry-arc">${entry.arc}</p>
-
-      <p class="entry-why ${shouldBlur ? "spoiler-blur" : ""}" title="${shouldBlur ? "Click to reveal spoiler" : ""}">
-        ${entry.whyItMatters}
-      </p>
-
-      ${entry.recommendedCut ? `<div class="cut-banner"><strong>Recommended Cut:</strong> ${entry.recommendedCut}</div>` : ""}
-
-      <div class="card-actions">
-        <label class="check-label">
-          <input type="checkbox" class="complete-checkbox" ${isComplete ? "checked" : ""} />
-          <span>${isComplete ? "Completed" : "Mark Complete"}</span>
-        </label>
-        <button type="button" class="btn-details">Details &amp; Skip Guide</button>
-      </div>
-    `;
-    col.appendChild(card);
-    container.appendChild(col);
-    
-    card.querySelector(".complete-checkbox").addEventListener("change", () => {
-      onToggleComplete(entry.id);
-    });
-    const franchiseId = new URLSearchParams(window.location.search).get("franchise") || "dcamu";
-
-    card.querySelector(".btn-details").addEventListener("click", () => {
-      window.location.href = `details.html?franchise=${encodeURIComponent(franchiseId)}&id=${encodeURIComponent(entry.id)}`;
-    });
-    const whyText = card.querySelector(".entry-why");
-    if (shouldBlur) {
-      whyText.addEventListener("click", () => {
-        whyText.classList.toggle("spoiler-blur");
-      });
-    }
-
-    card.querySelector(".btn-details").addEventListener("click", () => {
-      openEntryModal(entry, sortBy);
-    });
-
-    container.appendChild(card);
-  });
-}
-
-function formatTierLabel(tier) {
+function formatTier(tier) {
   if (tier === "essential") return "Essential";
   if (tier === "recommended") return "Recommended";
   return "Deep Lore";
 }
 
-export function updateProgressStats(visibleEntries, completedSet) {
-  const totalCount = visibleEntries.length;
-  const completedCount = visibleEntries.filter((e) => completedSet.has(e.id)).length;
-  const percentage = totalCount === 0 ? 0 : Math.round((completedCount / totalCount) * 100);
+function createCard(entry, franchiseId, sortBy, spoilerShield, completed) {
+  var isDone = completed.indexOf(entry.id) !== -1;
+  var orderNumber = sortBy === "chrono" ? entry.chronoOrder : entry.releaseOrder;
+  var blurred = spoilerShield && !isDone;
 
-  const remainingHours = visibleEntries
-    .filter((e) => !completedSet.has(e.id))
-    .reduce((sum, e) => sum + (Number(e.hours) || 0), 0);
+  var cutHtml = "";
+  if (entry.recommendedCut) {
+    cutHtml = '<div class="cut-banner"><strong>Recommended Cut:</strong> ' + entry.recommendedCut + "</div>";
+  }
 
-  const progressText = document.getElementById("progress-text");
-  const hoursText = document.getElementById("hours-remaining-text");
-  const progressFill = document.getElementById("progress-fill");
+  var col = document.createElement("div");
+  col.className = "col-12 col-md-6 col-xl-4";
+  col.innerHTML = `
+    <article class="entry-card ${isDone ? "is-completed" : ""}">
+      <div class="card-top">
+        <span class="order-badge">#${orderNumber}</span>
+        <span class="badge medium-${entry.medium}">${entry.medium.toUpperCase()}</span>
+        <span class="badge tier-${entry.tier}">${formatTier(entry.tier)}</span>
+        <span class="duration">${entry.hours} hrs</span>
+      </div>
+      <h3 class="entry-title">${entry.title} <span class="year">(${entry.year})</span></h3>
+      <p class="entry-arc">${entry.arc}</p>
+      <p class="entry-why ${blurred ? "spoiler-blur" : ""}">${entry.whyItMatters}</p>
+      ${cutHtml}
+      <div class="card-actions">
+        <label class="check-label">
+          <input type="checkbox" class="complete-checkbox" ${isDone ? "checked" : ""} />
+          <span>${isDone ? "Completed" : "Mark Complete"}</span>
+        </label>
+        <button type="button" class="btn-details">Details &amp; Skip Guide</button>
+      </div>
+    </article>
+  `;
 
-  if (progressText) {
-    progressText.textContent = `${completedCount} / ${totalCount} Completed (${percentage}%)`;
+  // Tick / untick: save, then redraw the page (refresh() is defined in tracker.js)
+  col.querySelector(".complete-checkbox").addEventListener("change", function () {
+    toggleCompleted(franchiseId, entry.id);
+    refresh();
+  });
+
+  // Open the details page of this entry
+  col.querySelector(".btn-details").addEventListener("click", function () {
+    window.location.href = "details.html?franchise=" + franchiseId + "&id=" + entry.id;
+  });
+
+  // Click the blurred text to reveal / hide it
+  if (blurred) {
+    var why = col.querySelector(".entry-why");
+    why.addEventListener("click", function () {
+      why.classList.toggle("spoiler-blur");
+    });
   }
-  if (hoursText) {
-    hoursText.textContent = `${remainingHours.toFixed(1)} hrs remaining`;
+
+  return col;
+}
+
+function renderEntries(entries, franchiseId, sortBy, spoilerShield) {
+  var container = document.getElementById("entries-container");
+  var completed = loadCompleted(franchiseId);
+  container.innerHTML = "";
+
+  if (entries.length === 0) {
+    container.innerHTML = '<p class="text-secondary">No matching entries found.</p>';
+    return;
   }
-  if (progressFill) {
-    progressFill.style.width = `${percentage}%`;
+
+  for (var i = 0; i < entries.length; i++) {
+    container.appendChild(createCard(entries[i], franchiseId, sortBy, spoilerShield, completed));
   }
+}
+
+// Progress text, hours left and the progress bar width (based on the visible entries)
+function updateProgress(entries, franchiseId) {
+  var completed = loadCompleted(franchiseId);
+  var doneCount = 0;
+  var hoursLeft = 0;
+
+  for (var i = 0; i < entries.length; i++) {
+    if (completed.indexOf(entries[i].id) !== -1) {
+      doneCount++;
+    } else {
+      hoursLeft += Number(entries[i].hours);
+    }
+  }
+
+  var total = entries.length;
+  var percent = 0;
+  if (total > 0) {
+    percent = Math.round((doneCount / total) * 100);
+  }
+
+  document.getElementById("progress-text").textContent =
+    doneCount + " / " + total + " Completed (" + percent + "%)";
+  document.getElementById("hours-remaining-text").textContent = hoursLeft.toFixed(1) + " hrs remaining";
+  document.getElementById("progress-fill").style.width = percent + "%";
 }

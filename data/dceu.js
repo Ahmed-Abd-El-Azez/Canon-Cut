@@ -1,4 +1,4 @@
-export const ENTRIES = [
+DATA.dceu = [
   {
     id: "dc-01",
     title: "Man of Steel",

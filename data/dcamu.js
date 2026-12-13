@@ -1,4 +1,4 @@
-export const ENTRIES = [
+DATA.dcamu = [
   {
     id: "dcamu-01",
     title: "Justice League: The Flashpoint Paradox",

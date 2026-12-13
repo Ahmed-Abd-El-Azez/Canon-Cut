@@ -1,46 +1,39 @@
-export function createTrackerState(franchiseId){
-    const storageKey = `loreprep_completed_${franchiseId}`;
+// js/state.js — saves which entries the user finished (in the browser's localStorage)
+// Stored as JSON text, one key per universe:  loreprep_completed_mcu = '["marvel-xmen-1","..."]'
 
-    function loadCompleted(){
-        try{
-            const raw = localStorage.getItem(storageKey)
-            return raw? new Set(JSON.parse(raw)):new Set();
-        }
-        catch{
-            return new Set();
-        }
-    }
+function getStorageKey(franchiseId) {
+  return "loreprep_completed_" + franchiseId;
+}
 
-    function saveCompleted(completedSet){
-        localStorage.setItem(storageKey, JSON.stringify([...completedSet]));
-    }
+// Returns an array of finished entry ids ([] if nothing saved yet)
+function loadCompleted(franchiseId) {
+  var saved = localStorage.getItem(getStorageKey(franchiseId));
+  if (saved === null) {
+    return [];
+  }
+  return JSON.parse(saved);
+}
 
-    const state = {
-        sortedBy: "release",
-        tier:"all",
-        medium:"all",
-        search:"",
-        spoilerShield: true,
-        completedSet : loadCompleted()
-    };
+function saveCompleted(franchiseId, list) {
+  localStorage.setItem(getStorageKey(franchiseId), JSON.stringify(list));
+}
 
-    return {
-        state,
-        toggleCompleted(entryId){
-            if(state.completedSet.has(entryId)){
-                state.completedSet.delete(entryId);
-            }
-            else{
-                state.completedSet.add(entryId);
-            }
-            saveCompleted(state.completedSet)
-        },
-        resetProgress(){
-            state.completedSet.clear();
-            localStorage.removeItem(storageKey);
-        },
-        updateFilter(key,value){
-            state[key] = value;
-        }
-    };
+function isCompleted(franchiseId, entryId) {
+  return loadCompleted(franchiseId).indexOf(entryId) !== -1;
+}
+
+// Add the id if it is not in the list, remove it if it is
+function toggleCompleted(franchiseId, entryId) {
+  var list = loadCompleted(franchiseId);
+  var index = list.indexOf(entryId);
+  if (index === -1) {
+    list.push(entryId);
+  } else {
+    list.splice(index, 1);
+  }
+  saveCompleted(franchiseId, list);
+}
+
+function resetCompleted(franchiseId) {
+  localStorage.removeItem(getStorageKey(franchiseId));
 }
