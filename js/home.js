@@ -32,7 +32,7 @@ for (var i = 0; i < FRANCHISES.length; i++) {
 }
 
 // ---------- 2) Countdown ----------
-var targetDate = new Date("2026-12-18T00:00:00").getTime();   // milliseconds
+var targetDate = new Date("2026-12-16T00:00:00").getTime();   // milliseconds
 
 function pad(number) {
   return String(number).padStart(2, "0");   // 5 -> "05"
