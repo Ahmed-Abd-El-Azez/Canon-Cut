@@ -47,6 +47,33 @@ function init() {
   titleEl.innerHTML = entry.title + ' <span class="year">(' + entry.year + ")</span>";
   document.getElementById("details-subtitle").textContent = franchise.title + " — " + franchise.targetGoal;
 
+  var artwork = document.getElementById("details-poster");
+  var artworkImage = document.getElementById("details-poster-image");
+  document.getElementById("details-artwork-title").textContent = entry.title + " (" + entry.year + ")";
+
+  // Use the entry's exact Wikipedia page so similarly named franchise images are not shown.
+  var artworkPage = encodeURIComponent(entry.title.replace(/ /g, "_"));
+  fetch("https://en.wikipedia.org/api/rest_v1/page/summary/" + artworkPage)
+    .then(function (response) {
+      if (!response.ok) throw new Error("Artwork lookup failed");
+      return response.json();
+    })
+    .then(function (data) {
+      if (!data.thumbnail || !data.thumbnail.source) throw new Error("No artwork found");
+
+      artworkImage.alt = entry.title + " artwork";
+      artworkImage.src = data.thumbnail.source;
+      document.body.classList.add("has-details-artwork");
+    })
+    .catch(function () {
+      artwork.hidden = true;
+    });
+
+  artworkImage.addEventListener("error", function () {
+    artwork.hidden = true;
+    document.body.classList.remove("has-details-artwork");
+  });
+
   document.getElementById("details-badges").innerHTML = `
     <span class="order-badge">Release #${entry.releaseOrder}</span>
     <span class="order-badge">Chrono #${entry.chronoOrder}</span>

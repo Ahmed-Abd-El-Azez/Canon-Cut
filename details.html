@@ -29,10 +29,13 @@
   </header>
 
   <main class="container pb-5">
-    <article class="entry-card p-4 p-md-5 position-relative overflow-hidden">
-      <div id="details-poster" class="card-poster"></div>
+    <article class="entry-card details-layout p-4 p-md-5 position-relative overflow-hidden">
+      <figure id="details-poster" class="details-artwork" aria-label="Entry artwork">
+        <img id="details-poster-image" alt="" />
+        <figcaption id="details-artwork-title" class="details-artwork-title"></figcaption>
+      </figure>
 
-      <div class="position-relative z-1" style="max-width: 720px;">
+      <div class="details-copy position-relative z-1">
         <div id="details-badges" class="card-top mb-3"></div>
 
         <div id="details-cut-box"></div>
