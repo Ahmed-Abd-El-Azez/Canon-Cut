@@ -51,6 +51,43 @@ function refresh() {
   renderEntries(visible, franchise.id, filters.sortBy, filters.spoilerShield);
   updateProgress(visible, franchise.id);
 }
+//Function for rendering franchise logo
+function renderFranchiseLogo(currentFranchise) {
+  var logoEl = document.getElementById("franchise-logo");
+  if (!logoEl) return;
+
+  if (currentFranchise.logoImage) {
+    var tone = currentFranchise.logoTone || "color";
+    logoEl.classList.remove("d-none");
+    logoEl.innerHTML =
+      '<img src="' +
+      currentFranchise.logoImage +
+      '" alt="' +
+      currentFranchise.title +
+      ' logo" class="logo-tone-' +
+      tone +
+      '" />';
+
+    var img = logoEl.querySelector("img");
+    if (img) {
+      img.addEventListener("error", function () {
+        if (currentFranchise.iconSvg) {
+          logoEl.innerHTML = currentFranchise.iconSvg;
+        } else {
+          logoEl.classList.add("d-none");
+        }
+      });
+    }
+  } else if (currentFranchise.iconSvg) {
+    logoEl.classList.remove("d-none");
+    logoEl.innerHTML = currentFranchise.iconSvg;
+  } else {
+    logoEl.classList.add("d-none");
+  }
+  var shape = currentFranchise.logoShape || "square";
+  logoEl.classList.remove("d-none", "logo-shape-square", "logo-shape-wide");
+  logoEl.classList.add("logo-shape-" + shape);
+}
 
 function init() {
   if (franchise === null) {
@@ -59,6 +96,7 @@ function init() {
   }
 
   applyTheme(franchise);
+  renderFranchiseLogo(franchise);
   document.getElementById("franchise-title").textContent = franchise.title;
   document.getElementById("franchise-subtitle").textContent = franchise.subtitle;
   document.getElementById("franchise-goal").textContent = franchise.targetGoal;
