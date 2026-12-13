@@ -1,0 +1,118 @@
+/* ==========================================================================
+   AUTH PAGES (login.html / signup.html)
+   Reuses the tokens from style.css: --bg-card, --accent-primary, etc.
+   ========================================================================== */
+.auth-wrap {
+    min-height: calc(100vh - 66px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2.5rem 1rem;
+}
+
+.auth-card {
+    width: min(440px, 100%);
+    background: var(--bg-card);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-top: 4px solid var(--accent-primary);
+    border-radius: 14px;
+    padding: 2rem;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+}
+
+.auth-card .form-label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #9ca3af;
+}
+
+/* Same look as the tracker's filter inputs */
+.auth-card .form-control {
+    height: 44px;
+    background-color: color-mix(in srgb, var(--bg-card) 88%, #ffffff 3%);
+    border: 1px solid color-mix(in srgb, var(--accent-primary) 28%, rgba(255, 255, 255, 0.12));
+    border-radius: 10px;
+    font-size: 0.92rem;
+    color: #f3f4f6;
+}
+
+.auth-card .form-control:focus {
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--accent-primary) 25%, transparent);
+}
+
+.auth-card .form-control::placeholder {
+    color: #6b7280;
+}
+
+/* Show / Hide button glued to the password field */
+.auth-card .input-group .form-control {
+    border-right: 0;
+    border-radius: 10px 0 0 10px;
+}
+
+.btn-reveal {
+    min-width: 62px;
+    background: rgba(255, 255, 255, 0.06);
+    color: #f3f4f6;
+    border: 1px solid color-mix(in srgb, var(--accent-primary) 28%, rgba(255, 255, 255, 0.12));
+    border-left: 0;
+    border-radius: 0 10px 10px 0;
+    font-size: 0.8rem;
+    font-weight: 600;
+    transition: background-color 150ms ease;
+}
+
+.btn-reveal:hover {
+    background: var(--accent-primary);
+    color: #ffffff;
+}
+
+/* Primary submit button uses the accent gradient, like the progress bar */
+.btn-auth {
+    width: 100%;
+    height: 46px;
+    border: 0;
+    border-radius: 10px;
+    font-weight: 700;
+    color: #ffffff;
+    background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+    transition: filter 150ms ease, transform 150ms ease;
+}
+
+.btn-auth:hover:not(:disabled) {
+    filter: brightness(1.12);
+    transform: translateY(-1px);
+    color: #ffffff;
+}
+
+.btn-auth:disabled {
+    opacity: 0.6;
+}
+
+.auth-card a.auth-link {
+    color: var(--accent-secondary);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.auth-card a.auth-link:hover {
+    text-decoration: underline;
+}
+
+/* Error box mirrors .cut-banner */
+.auth-alert {
+    font-size: 0.85rem;
+    background: rgba(239, 68, 68, 0.12);
+    border-left: 3px solid #ef4444;
+    color: #fecaca;
+    padding: 0.55rem 0.75rem;
+    border-radius: 0 6px 6px 0;
+}
+
+.auth-demo-note {
+    font-size: 0.75rem;
+    color: #6b7280;
+}

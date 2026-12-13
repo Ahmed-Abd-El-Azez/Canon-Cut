@@ -1,4 +1,4 @@
-export const ENTRIES = [
+DATA.ac = [
   {
     id: "ac-01",
     title: "Assassin's Creed",

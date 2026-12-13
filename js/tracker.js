@@ -1,115 +1,94 @@
-// js/tracker.js
-import { FRANCHISES } from "../data/registry.js";
-import { createTrackerState } from "./state.js";
-import { renderEntries, updateProgressStats } from "./render.js";
+// js/tracker.js — the watchlist page: filter -> sort -> draw
 
+var franchiseId = getParam("franchise") || "dcamu";
+var franchise = findFranchise(franchiseId);
 
-async function initTracker() {
-  const params = new URLSearchParams(window.location.search);
-  const franchiseId = params.get("franchise") || "dcamu";
-  const franchise = FRANCHISES.find((f) => f.id === franchiseId);
+// Current choices of the user
+var filters = {
+  sortBy: "release",
+  tier: "all",
+  medium: "all",
+  search: "",
+  spoilerShield: true
+};
 
-  if (!franchise) {
+// true if the entry matches the tier, format and search filters
+function passesFilters(entry) {
+  var query = filters.search.trim().toLowerCase();
+
+  if (filters.tier === "essential" && entry.tier !== "essential") return false;
+  if (filters.tier === "recommended" && entry.tier === "deep-lore") return false;
+  if (filters.medium !== "all" && entry.medium !== filters.medium) return false;
+
+  if (query !== "") {
+    var inTitle = entry.title.toLowerCase().indexOf(query) !== -1;
+    var inArc = entry.arc.toLowerCase().indexOf(query) !== -1;
+    if (!inTitle && !inArc) return false;
+  }
+  return true;
+}
+
+// Used by sort(): negative = a first, positive = b first
+function compareEntries(a, b) {
+  if (filters.sortBy === "chrono") {
+    return a.chronoOrder - b.chronoOrder;
+  }
+  return a.releaseOrder - b.releaseOrder;
+}
+
+// Rebuild the whole list from the current filters
+function refresh() {
+  var visible = [];
+  var all = DATA[franchise.id];
+
+  for (var i = 0; i < all.length; i++) {
+    if (passesFilters(all[i])) {
+      visible.push(all[i]);
+    }
+  }
+
+  visible.sort(compareEntries);
+  renderEntries(visible, franchise.id, filters.sortBy, filters.spoilerShield);
+  updateProgress(visible, franchise.id);
+}
+
+function init() {
+  if (franchise === null) {
     document.getElementById("franchise-title").textContent = "Franchise Not Found";
     return;
   }
 
-  document.documentElement.style.setProperty("--bg-base", franchise.bgBase || "#0b0f19");
-  document.documentElement.style.setProperty("--bg-surface", franchise.bgSurface || "#111827");
-  document.documentElement.style.setProperty("--bg-card", franchise.bgCard || "#161f33");
-  document.documentElement.style.setProperty("--accent-primary", franchise.accentColor);
-  document.documentElement.style.setProperty("--accent-secondary", franchise.secondaryColor);
-  document.documentElement.style.setProperty("--bg-tint", franchise.bgTint);
-
+  applyTheme(franchise);
   document.getElementById("franchise-title").textContent = franchise.title;
   document.getElementById("franchise-subtitle").textContent = franchise.subtitle;
   document.getElementById("franchise-goal").textContent = franchise.targetGoal;
 
-  const tracker = createTrackerState(franchise.id);
-  let allEntries = [];
-
-  try {
-    const module = await import(franchise.dataFile);
-    allEntries = module.ENTRIES;
-  } catch (error) {
-    console.error("Failed to load franchise data:", error);
-    return;
-  }
-
-  function refreshUI() {
-    const { state } = tracker;
-    const query = state.search.trim().toLowerCase();
-
-    const filtered = allEntries.filter((entry) => {
-      const matchesTier =
-        state.tier === "all" ||
-        (state.tier === "essential" && entry.tier === "essential") ||
-        (state.tier === "recommended" && (entry.tier === "essential" || entry.tier === "recommended"));
-
-      const matchesMedium = state.medium === "all" || entry.medium === state.medium;
-
-      const matchesSearch =
-        !query ||
-        entry.title.toLowerCase().includes(query) ||
-        entry.arc.toLowerCase().includes(query);
-
-      return matchesTier && matchesMedium && matchesSearch;
-    });
-
-    const sorted = [...filtered].sort((a, b) =>
-      state.sortBy === "chrono" ? a.chronoOrder - b.chronoOrder : a.releaseOrder - b.releaseOrder
-    );
-
-    renderEntries(sorted, {
-      sortBy: state.sortBy,
-      completedSet: state.completedSet,
-      spoilerShield: state.spoilerShield,
-      onToggleComplete: (id) => {
-        tracker.toggleCompleted(id);
-        refreshUI();
-      }
-    });
-
-    updateProgressStats(sorted, state.completedSet);
-  }
-
-  document.getElementById("search-input")?.addEventListener("input", (e) => {
-    tracker.updateFilter("search", e.target.value);
-    refreshUI();
+  document.getElementById("search-input").addEventListener("input", function () {
+    filters.search = this.value;
+    refresh();
+  });
+  document.getElementById("sort-select").addEventListener("change", function () {
+    filters.sortBy = this.value;
+    refresh();
+  });
+  document.getElementById("tier-select").addEventListener("change", function () {
+    filters.tier = this.value;
+    refresh();
+  });
+  document.getElementById("medium-select").addEventListener("change", function () {
+    filters.medium = this.value;
+    refresh();
+  });
+  document.getElementById("spoiler-toggle").addEventListener("change", function () {
+    filters.spoilerShield = this.checked;
+    refresh();
+  });
+  document.getElementById("reset-progress-btn").addEventListener("click", function () {
+    resetCompleted(franchise.id);
+    refresh();
   });
 
-  document.getElementById("sort-select")?.addEventListener("change", (e) => {
-    tracker.updateFilter("sortBy", e.target.value);
-    refreshUI();
-  });
-
-  document.getElementById("tier-select")?.addEventListener("change", (e) => {
-    tracker.updateFilter("tier", e.target.value);
-    refreshUI();
-  });
-
-  document.getElementById("medium-select")?.addEventListener("change", (e) => {
-    tracker.updateFilter("medium", e.target.value);
-    refreshUI();
-  });
-
-  document.getElementById("spoiler-toggle")?.addEventListener("change", (e) => {
-    tracker.updateFilter("spoilerShield", e.target.checked);
-    refreshUI();
-  });
-
-  document.getElementById("reset-progress-btn")?.addEventListener("click", () => {
-    tracker.resetProgress();
-    refreshUI();
-  });
-
-  const modal = document.getElementById("entry-modal");
-  document.getElementById("close-modal-btn")?.addEventListener("click", () => modal?.close());
-  modal?.addEventListener("click", (e) => {
-    if (e.target === modal) modal.close();
-  });
-
-  refreshUI();
+  refresh();
 }
 
-initTracker();
+init();

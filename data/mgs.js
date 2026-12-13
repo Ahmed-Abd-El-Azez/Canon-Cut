@@ -1,4 +1,4 @@
-export const ENTRIES = [
+DATA.mgs = [
   {
     id: "mgs-01",
     title: "Metal Gear (MSX2)",

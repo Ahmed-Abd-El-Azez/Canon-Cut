@@ -1,5 +1,5 @@
 // data/star-wars.js
-export const ENTRIES = [
+DATA.sw = [
   {
     id: "sw-01",
     title: "Star Wars: Episode IV – A New Hope",
