@@ -1,5 +1,5 @@
 // data/mcu.js
-export const ENTRIES = [
+DATA.mcu = [
   // ==========================================
   // LEGACY MARVEL UNIVERSES (MULTIVERSE PREP)
   // ==========================================
