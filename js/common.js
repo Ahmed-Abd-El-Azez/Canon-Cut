@@ -16,7 +16,7 @@ function findFranchise(id) {
   return null;
 }
 
-// Copy the universe colors into the CSS variables of the page
+// Copy the univ erse colors into the CSS variables of the page
 function applyTheme(franchise) {
   var style = document.documentElement.style;
   style.setProperty("--bg-base", franchise.bgBase);
